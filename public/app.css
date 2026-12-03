@@ -1,0 +1,165 @@
+.num {
+  @apply font-mono tabular-nums;
+}
+.page-title {
+  @apply font-display text-3xl md:text-4xl tracking-tight text-balance;
+}
+.navlink {
+  @apply flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm text-muted transition-colors;
+}
+.navlink:hover {
+  @apply bg-accent-soft text-accent-strong;
+}
+.navlink-on {
+  @apply bg-accent-soft text-accent-strong font-semibold;
+}
+.navchip {
+  @apply inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-muted;
+}
+.navchip-on {
+  @apply border-accent bg-accent text-accent-ink;
+}
+/* The app frame: a fixed sidebar that collapses to an icon rail on desktop. */
+@media (min-width: 768px) {
+  .shell {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    transition: grid-template-columns 0.22s ease;
+  }
+  html.nav-collapsed .shell {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+  html.nav-collapsed .nav-head {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  html.nav-collapsed .nav-label,
+  html.nav-collapsed .nav-foot {
+    display: none;
+  }
+  html.nav-collapsed .navlink {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  html.nav-collapsed .nav-toggle-icon {
+    transform: rotate(180deg);
+  }
+}
+.nav-toggle-icon {
+  transition: transform 0.22s ease;
+}
+html.reduced-motion .shell,
+html.reduced-motion .nav-toggle-icon {
+  transition: none;
+}
+
+.ledger {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--x-rule) 31px 32px);
+}
+.meter {
+  @apply h-2 w-full overflow-hidden rounded-full bg-surface-2;
+}
+.meter > span {
+  @apply block h-full rounded-full;
+  background: var(--gradient-pop);
+}
+.cell {
+  @apply whitespace-nowrap px-3 py-2.5 text-sm;
+}
+/* The statement drop zone, lit up while a file hovers over it. */
+.dropzone {
+  background-image: repeating-linear-gradient(135deg, transparent 0 14px, var(--x-rule) 14px 15px);
+}
+.dropzone.is-over {
+  @apply border-accent bg-accent-soft;
+}
+.dropzone.is-over [data-file-name] {
+  @apply text-accent-strong;
+}
+.thead {
+  @apply whitespace-nowrap px-3 py-2 text-left text-[0.7rem] uppercase tracking-wider text-muted;
+}
+
+/* The four-stop brand gradient: blue → purple → orange → red. */
+.pop-grad {
+  background: var(--gradient-pop);
+  color: var(--x-on-accent);
+}
+
+/* --------------------------------------------------- the money coach pop-up */
+.ai-dock {
+  @apply fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3;
+}
+.ai-fab {
+  @apply inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold shadow-lg transition-transform;
+  background: var(--gradient-pop);
+  color: var(--x-on-accent);
+}
+.ai-fab:hover {
+  @apply -translate-y-0.5;
+}
+.ai-fab:active {
+  @apply translate-y-0;
+}
+.ai-fab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+html.reduced-motion .ai-fab {
+  transition: none;
+}
+.ai-fab-label {
+  @apply hidden sm:inline;
+}
+.ai-panel {
+  @apply flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl;
+  width: min(26rem, calc(100vw - 2rem));
+  height: min(34rem, calc(100vh - 7.5rem));
+}
+.ai-panel[hidden] {
+  display: none;
+}
+.ai-thread {
+  @apply flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm;
+}
+.ai-bubble {
+  @apply max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed;
+}
+.ai-bubble-me {
+  @apply rounded-br-sm bg-accent text-accent-ink;
+}
+.ai-bubble-ai {
+  @apply rounded-bl-sm border border-border bg-surface-2 text-ink;
+}
+.ai-bubble p + p,
+.ai-bubble p + ul {
+  @apply mt-2;
+}
+.ai-list {
+  @apply mt-2 list-disc space-y-1.5 pl-4;
+}
+.ai-avatar {
+  @apply mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full;
+  background: var(--gradient-spark);
+  color: var(--x-on-accent);
+}
+.ai-chip {
+  @apply inline-flex w-full items-start gap-2 rounded-[10px] border border-border bg-surface px-3 py-2 text-left text-xs text-ink transition-colors;
+}
+.ai-chip:hover {
+  @apply border-accent bg-accent-soft text-accent-strong;
+}
+.ai-input {
+  @apply max-h-28 min-h-[2.75rem] resize-none py-2.5;
+}
+.ai-busy {
+  @apply hidden;
+}
+#ai-form.htmx-request .ai-busy {
+  @apply flex;
+}
+#ai-form.htmx-request .ai-input {
+  @apply opacity-60;
+}

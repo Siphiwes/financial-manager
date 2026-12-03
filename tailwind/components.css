@@ -1,0 +1,522 @@
+/*
+ * tailwind/components.css — THIS APP'S PRIMITIVES. Seeded once, then yours.
+ *
+ * The furniture an app is built from — button, card, field, table, badge,
+ * alert, empty state, skeleton, toast, modal, dropdown, tabs, accordion,
+ * toggle, progress, avatar, chip, prose — in @layer components so a utility
+ * on the same element always wins (`class="card p-8"` is padded 2rem).
+ *
+ * THIS FILE IS THE APP'S, NOT THE PLATFORM'S. It is delivered once, when the
+ * app is created, and never overwritten by a build. Customise every primitive
+ * to the design brief — the radius, the weight, the shadow, the hover, the
+ * whole shape of a button — or leave one out and write your own. What you
+ * must not do is leave it as it shipped and call that a design: these are
+ * neutral on purpose, and neutral is the look every generated app shares.
+ *
+ * THE NAMES ARE THE ONES YOU ALREADY KNOW. Variants read like shadcn's:
+ *   .btn            the filled primary action (default)
+ *   .btn-secondary  a quiet fill      .btn-outline  a bordered one
+ *   .btn-ghost      no surface        .btn-destructive  the dangerous one
+ *   .btn-link       text only         .btn-sm .btn-lg .btn-icon  sizes
+ * and the same pattern on .badge and .alert.
+ *
+ * WHAT behavior.js TARGETS, and therefore what cannot be renamed or removed:
+ *   .toasts / .toast / .toast-<tone> / .is-leaving          (toasts)
+ *   details.dropdown[open] / .menu-item / .dropdown-item    (dropdowns)
+ *   dialog.modal, .modal-head .modal-title .modal-body .modal-foot,
+ *   and inside its confirm dialog: .btn .btn-outline .btn-danger
+ *   (so .btn-danger stays as an alias of .btn-destructive)   (modals, confirm)
+ *   .tabs / .tab[data-panel] / [aria-selected]              (tabs)
+ *   .route-progress / .fade-in / .htmx-fade                  (htmx polish)
+ *
+ * COLOUR: tokens only — var(--accent), the token utilities (bg-surface,
+ * text-muted), currentColor, transparent and color-mix() over a token. A
+ * colour literal in this file fails the build; the values live in
+ * public/theme.css, which is also yours.
+ *
+ * SHAPE TOKENS: every radius, border width, shadow, padding and weight below
+ * is read from a token with a fallback — var(--radius-btn, var(--radius-lg)),
+ * var(--border-w, 1px), var(--shadow-card, var(--shadow)) … — so ONE line in
+ * theme.css (`--radius-btn: 999px`) turns every button into a pill without a
+ * rule changing here. Set the tokens for the broad strokes; edit the rules
+ * for the particular ones.
+ */
+
+/* ---- The keyframes these primitives animate with (2026-09-17) -------------
+   Yours, like every rule below. They used to live in the frozen motion.css,
+   which htmx-v5 no longer compiles — on this template the platform owns no
+   motion, so a spinner's turn, a toast's entrance and a skeleton's shimmer
+   are declared here, where the rules that use them are, and are as
+   editable as those rules. html.reduced-motion (behavior.js mirrors the
+   visitor's preference there) collapses them through base.css's kill-switch. */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.97) translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes slide-in-right { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+@keyframes shimmer {
+  from { background-position: 100% 50%; }
+  to   { background-position: 0 50%; }
+}
+
+@layer components {
+
+  /* ---- Button ----------------------------------------------------------
+     .btn alone is the filled primary action. The height is DECLARED
+     (2.5rem), so a button, an input and a select in one row line up. */
+  .btn {
+    @apply relative inline-flex h-10 select-none items-center justify-center gap-2 whitespace-nowrap
+      border border-accent bg-accent px-4 text-sm text-accent-ink
+      transition-[background-color,border-color,box-shadow,transform,opacity] duration-150;
+    border-radius: var(--radius-btn, var(--radius-lg));
+    border-width: max(1px, var(--border-w, 1px));
+    font-weight: var(--btn-weight, 600);
+    text-transform: var(--caps, none);
+    letter-spacing: var(--caps-tracking, 0);
+    box-shadow: var(--shadow-btn, none);
+    transition-timing-function: var(--ease);
+  }
+  .btn:hover { @apply border-accent-hover bg-accent-hover no-underline; }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: none; box-shadow: var(--ring); }
+  .btn:disabled, .btn[aria-disabled="true"] { @apply cursor-not-allowed opacity-55; transform: none; }
+  .btn .icon { @apply shrink-0; }
+
+  .btn-secondary { @apply border-transparent bg-surface-2 text-ink; box-shadow: none; }
+  .btn-secondary:hover { @apply border-transparent bg-border; }
+
+  .btn-outline { @apply border-border-strong bg-surface text-ink; border-width: max(1px, var(--border-strong-w, 1px)); box-shadow: none; }
+  .btn-outline:hover { @apply border-ink bg-surface-2; }
+
+  .btn-ghost { @apply border-transparent bg-transparent text-muted; box-shadow: none; }
+  .btn-ghost:hover { @apply border-transparent bg-surface-2 text-ink; }
+
+  .btn-destructive, .btn-danger { @apply border-danger bg-danger text-danger-ink; }
+  .btn-destructive:hover, .btn-danger:hover { @apply border-danger-strong bg-danger-strong; }
+  .btn-destructive:focus-visible, .btn-danger:focus-visible { box-shadow: var(--ring-danger); }
+
+  .btn-link { @apply h-auto border-0 bg-transparent p-0 text-accent-text; box-shadow: none; }
+  .btn-link:hover { @apply bg-transparent underline underline-offset-2; }
+
+  .btn-sm { @apply h-8 px-3 text-xs; }
+  .btn-lg { @apply h-12 px-6 text-base; }
+  .btn-icon { @apply w-10 px-0; }
+  .btn-icon.btn-sm { @apply w-8; }
+  .btn-icon.btn-lg { @apply w-12; }
+
+  /* Loading. htmx sets .htmx-request on the element that issued the request,
+     so a form's submit button shows a spinner with no app code at all. */
+  .btn.htmx-request, .btn.is-loading { color: transparent !important; pointer-events: none; }
+  .btn.htmx-request::after, .btn.is-loading::after {
+    content: "";
+    @apply absolute inset-0 m-auto size-4 rounded-full border-2;
+    border-color: color-mix(in srgb, var(--accent-ink) 30%, transparent);
+    border-top-color: var(--accent-ink);
+    animation: spin 620ms linear infinite;
+  }
+  .btn-secondary.htmx-request::after, .btn-outline.htmx-request::after, .btn-ghost.htmx-request::after,
+  .btn-secondary.is-loading::after, .btn-outline.is-loading::after, .btn-ghost.is-loading::after {
+    border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+    border-top-color: var(--ink);
+  }
+
+  /* ---- Card --------------------------------------------------------------
+     Padded by default. min-w-0 and max-w-full so a card inside a grid or a
+     flex column can never widen its column past the viewport. */
+  .card {
+    @apply w-full min-w-0 max-w-full border border-border bg-surface text-ink;
+    border-radius: var(--radius-card, var(--radius-xl));
+    border-width: var(--border-w, 1px);
+    padding: var(--card-pad, 1.5rem);
+    box-shadow: var(--shadow-card, var(--shadow));
+  }
+  .card > * + * { @apply mt-4; }
+  .card-head {
+    @apply flex items-start gap-3 border-b border-border py-5;
+    margin: calc(var(--card-pad, 1.5rem) * -1) calc(var(--card-pad, 1.5rem) * -1) 1.25rem;
+    padding-inline: var(--card-pad, 1.5rem);
+    border-bottom-width: var(--border-w, 1px);
+  }
+  .card-title { @apply text-base font-semibold; }
+  .card-sub { @apply mt-1 text-sm text-muted; }
+  .card-foot {
+    @apply flex items-center gap-3 border-t border-border bg-surface-2 py-4;
+    margin: 1.25rem calc(var(--card-pad, 1.5rem) * -1) calc(var(--card-pad, 1.5rem) * -1);
+    padding-inline: var(--card-pad, 1.5rem);
+    border-top-width: var(--border-w, 1px);
+    border-bottom-left-radius: calc(var(--radius-card, var(--radius-xl)) - var(--border-w, 1px));
+    border-bottom-right-radius: calc(var(--radius-card, var(--radius-xl)) - var(--border-w, 1px));
+  }
+  .card-flush { @apply overflow-hidden p-0; }
+  .card-flush > .card-head, .card-flush > .card-foot { @apply m-0; }
+  .card-flush > * + * { @apply mt-0; }
+
+  /* ---- Form ----------------------------------------------------------------
+     .input is the ONE field class, on <input>, <textarea> and <select>. Its
+     height is declared so a date field and a text field line up. */
+  .field { @apply flex min-w-0 flex-col gap-2; }
+  :where(:not(.grid, .flex, .inline-grid, .inline-flex, .field-row, .stack)) > .field + .field { @apply mt-5; }
+  .field-row { @apply flex flex-wrap gap-4; }
+  .field-row > .field { flex: 1 1 14rem; }
+  .field-row > .field + .field { @apply mt-0; }
+
+  .label { @apply text-sm font-medium text-ink; }
+  .label .req { @apply ml-0.5 text-danger-strong; }
+
+  .input, .textarea, .select {
+    @apply h-10 w-full min-w-0 border border-border-strong bg-surface px-3 text-base text-ink
+      transition-[border-color,box-shadow] duration-150;
+    border-radius: var(--radius-input, var(--radius-lg));
+    border-width: max(1px, var(--border-w, 1px));
+  }
+  .input::placeholder, .textarea::placeholder { @apply text-muted opacity-75; }
+  .input:hover, .textarea:hover, .select:hover { @apply border-ink; }
+  .input:focus, .textarea:focus, .select:focus { @apply border-accent outline-none; box-shadow: var(--ring); }
+  .input:disabled, .textarea:disabled, .select:disabled { @apply cursor-not-allowed bg-surface-2 text-muted; }
+  .input[aria-invalid="true"], .textarea[aria-invalid="true"], .select[aria-invalid="true"] { @apply border-danger; }
+  .input[aria-invalid="true"]:focus, .textarea[aria-invalid="true"]:focus { box-shadow: var(--ring-danger); }
+  textarea.input, .textarea { @apply h-auto min-h-26 resize-y p-3 leading-relaxed; }
+
+  /* THE MONEY MOMENT IS NEVER THE BROWSER'S CONTROL (2026-09-17). A booking,
+     a search or a contact form is where a visitor decides, and a <select> or
+     a date field left to the browser paints its own grey chevron and picker
+     icon over the design — the one place on the page that looks like a form
+     from 2009. .select and .date are the skins: the native chrome is removed
+     (appearance-none) and the field draws its own mark in the same slot on
+     every platform; on a date field the picker still opens from a click
+     anywhere in the box, because the invisible indicator is stretched over
+     it. The marks are a mid grey that reads on either ground — a data URI
+     cannot read a token. Both apply on their own or on top of .input. */
+  select.input, .select {
+    @apply cursor-pointer appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+  }
+  select.input:disabled, .select:disabled { @apply cursor-not-allowed; }
+  input[type="date"].input, input[type="time"].input, input[type="datetime-local"].input, input[type="month"].input, .date {
+    @apply relative appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/></svg>");
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+  }
+  input[type="date"].input::-webkit-calendar-picker-indicator,
+  input[type="time"].input::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"].input::-webkit-calendar-picker-indicator,
+  input[type="month"].input::-webkit-calendar-picker-indicator,
+  .date::-webkit-calendar-picker-indicator {
+    @apply absolute inset-0 h-full w-full cursor-pointer opacity-0;
+  }
+
+  .hint { @apply text-sm text-muted; }
+  .error-text { @apply text-sm font-medium text-danger-strong; }
+  .form-actions { @apply mt-6 flex items-center gap-3 border-t border-border pt-5; border-top-width: var(--border-w, 1px); }
+
+  .input-group { @apply relative flex items-center; }
+  .input-group .icon { @apply pointer-events-none absolute left-3 text-muted; }
+  .input-group .icon ~ .input { @apply pl-10; }
+  .input-group .suffix { @apply pointer-events-none absolute right-3 text-sm text-muted; }
+
+  .check, .radio { @apply inline-flex min-h-8 cursor-pointer items-center gap-3 py-1 leading-snug; }
+  .check input:disabled, .radio input:disabled { @apply cursor-not-allowed opacity-50; }
+
+  /* ---- Toggle (a switch on a checkbox) --------------------------------------
+     <label class="toggle"><input type="checkbox" role="switch"> Label</label> */
+  .toggle { @apply inline-flex min-h-8 cursor-pointer items-center gap-3; }
+  .toggle input {
+    @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-border-strong
+      transition-colors duration-200;
+  }
+  .toggle input::after {
+    content: "";
+    @apply absolute left-0.5 top-0.5 size-5 rounded-full bg-surface shadow-xs transition-transform duration-200;
+  }
+  .toggle input:checked { @apply bg-accent; }
+  .toggle input:checked::after { transform: translateX(1rem); }
+  .toggle input:focus-visible { outline: none; box-shadow: var(--ring); }
+  .toggle input:disabled { @apply cursor-not-allowed opacity-50; }
+
+  /* ---- Table ------------------------------------------------------------------
+     .table-wrap is not dressing: without it the PAGE scrolls sideways on a
+     phone and the header is cut off at the screen edge. */
+  .table-wrap {
+    @apply w-full max-w-full overflow-x-auto border border-border bg-surface;
+    border-radius: var(--radius-card, var(--radius-xl));
+    border-width: var(--border-w, 1px);
+    overscroll-behavior-x: contain;
+  }
+  .card-flush > .table-wrap { @apply rounded-none border-0; }
+  .table-wrap table, .table { @apply w-full text-sm; }
+  .table-wrap > :where(:not(table, .table, thead, tbody)) { @apply px-4 py-3; }
+  .table-wrap th, .table-wrap td, .table th, .table td { @apply px-4 py-3 text-left align-middle; }
+  .table-wrap td { @apply whitespace-nowrap; }
+  .table-wrap td.wrap { @apply whitespace-normal; }
+  .table-wrap thead th, .table thead th {
+    @apply sticky top-0 z-[1] whitespace-nowrap bg-surface-2 text-xs font-semibold text-muted;
+    text-transform: var(--caps, none);
+    letter-spacing: var(--caps-tracking, 0.02em);
+    box-shadow: inset 0 calc(var(--border-strong-w, 1px) * -1) 0 var(--border);
+  }
+  .table-wrap tbody tr, .table tbody tr {
+    @apply border-b border-border transition-colors duration-150;
+    border-bottom-width: var(--border-w, 1px);
+  }
+  .table-wrap tbody tr:last-child, .table tbody tr:last-child { @apply border-b-0; }
+  .table-wrap tbody tr:hover, .table tbody tr:hover { @apply bg-surface-2; }
+  .table tbody tr[aria-selected="true"], .table tbody tr.is-selected { @apply bg-accent-soft; }
+  .table .num, .table-wrap .num { @apply text-right tabular-nums; }
+  .table .shrink, .table-wrap .shrink { @apply w-[1%] whitespace-nowrap; }
+  .table .row-actions { @apply flex justify-end gap-1 opacity-0 transition-opacity duration-150; }
+  .table tbody tr:hover .row-actions, .table tbody tr:focus-within .row-actions { @apply opacity-100; }
+  @media (hover: none) { .table .row-actions { @apply opacity-100; } }
+  /* A ROW's height belongs to the TABLE, never to the data in it. */
+  .dcell { @apply block max-w-md truncate; }
+
+  /* ---- Badge ------------------------------------------------------------------- */
+  .badge {
+    @apply inline-flex h-[1.375rem] w-fit items-center gap-1 whitespace-nowrap rounded-md bg-accent-soft px-2
+      text-xs font-semibold text-accent-strong;
+    text-transform: var(--caps, none);
+    letter-spacing: var(--caps-tracking, 0.01em);
+  }
+  .badge-secondary { @apply bg-surface-2 text-ink; }
+  .badge-outline { @apply border border-border-strong bg-transparent text-ink; border-width: max(1px, var(--border-w, 1px)); }
+  .badge-destructive { @apply bg-danger-soft text-danger-strong; }
+  .badge-success { @apply bg-success-soft text-success-strong; }
+  .badge-warning { @apply bg-warning-soft text-warning-strong; }
+  .badge .dot { @apply size-1.5 rounded-full bg-current; }
+
+  /* ---- Alert ---------------------------------------------------------------------
+     The swap is the feedback; an alert is for the exception the page has to
+     say in place. */
+  .alert {
+    @apply flex gap-3 border border-border bg-surface-2 px-5 py-4 text-ink;
+    border-radius: var(--radius-card, var(--radius-lg));
+    border-width: var(--border-w, 1px);
+  }
+  .alert .icon { @apply mt-0.5 shrink-0; }
+  .alert-body { @apply min-w-0; }
+  .alert-title { @apply font-semibold; }
+  .alert-title + * { @apply mt-1; }
+  .alert-destructive { @apply border-transparent bg-danger-soft text-danger-strong; }
+  .alert-success { @apply border-transparent bg-success-soft text-success-strong; }
+  .alert-warning { @apply border-transparent bg-warning-soft text-warning-strong; }
+
+  /* ---- Empty state -----------------------------------------------------------------
+     Every list needs one. A blank area where rows would be reads as a broken
+     page; this reads as a state. */
+  .empty { @apply flex flex-col items-center gap-3 px-6 py-16 text-center; }
+  .empty-art { @apply mb-1 grid size-13 place-items-center rounded-xl bg-accent-soft text-accent-strong; }
+  .empty-title { @apply text-lg font-semibold; }
+  .empty-text { @apply max-w-[46ch] text-muted; }
+  .empty .btn { @apply mt-2; }
+
+  /* ---- Skeleton -------------------------------------------------------------------- */
+  .skel {
+    @apply select-none rounded-md text-transparent;
+    background: linear-gradient(90deg, var(--surface-2) 25%, color-mix(in srgb, var(--surface-2) 55%, var(--surface)) 37%, var(--surface-2) 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.3s ease-in-out infinite;
+  }
+  .skel-line { @apply mb-2 h-3; }
+  .skel-line:last-child { @apply mb-0 w-[62%]; }
+
+  /* ---- Toast -------------------------------------------------------------------------
+     behavior.js owns .toasts; an app raises one with window.toast() or an
+     HX-Trigger header. .is-leaving is the exit state it sets before removal. */
+  .toasts { @apply pointer-events-none fixed bottom-5 right-5 flex flex-col gap-2; z-index: var(--z-toast); }
+  .toast {
+    @apply pointer-events-auto flex min-w-[16rem] max-w-[min(25rem,calc(100vw-2.5rem))] items-start gap-3
+      rounded-lg border border-border bg-surface px-4 py-3 text-sm text-ink;
+    border-width: var(--border-w, 1px);
+    box-shadow: var(--shadow-raised);
+    animation: toast-in 320ms var(--ease-out) both;
+  }
+  .toast.is-leaving { animation: toast-out 200ms var(--ease) both; }
+  .toast .icon { @apply mt-px shrink-0; }
+  .toast-success { @apply border-transparent bg-success-soft text-success-strong; }
+  .toast-danger { @apply border-transparent bg-danger-soft text-danger-strong; }
+  .toast-warning { @apply border-transparent bg-warning-soft text-warning-strong; }
+  .toast-info { @apply border-accent-border bg-accent-soft text-accent-strong; }
+  @media (width < 35rem) {
+    .toasts { @apply bottom-4 left-4 right-4; }
+    .toast { @apply min-w-0 max-w-none; }
+  }
+
+  /* ---- Modal ---------------------------------------------------------------------------
+     Built on <dialog>, so focus trapping, Escape and inertness of the page
+     behind it are the browser's job. The browser's default border is stated
+     away. A dialog holding bare content pads and scrolls itself. */
+  .modal {
+    @apply m-auto w-[min(35rem,calc(100vw-2.5rem))] max-h-[min(84vh,47.5rem)] overflow-hidden
+      border border-border bg-surface p-0 text-ink;
+    border-radius: var(--radius-card, var(--radius-xl));
+    border-width: var(--border-w, 1px);
+    box-shadow: var(--shadow-raised);
+  }
+  .modal::backdrop { background: color-mix(in srgb, var(--ink) 48%, transparent); }
+  .modal[open] { animation: pop-in 200ms var(--ease-out) both; }
+  .modal[open]::backdrop { animation: fade-in 200ms var(--ease) both; }
+  .modal-lg { @apply w-[min(51rem,calc(100vw-2.5rem))]; }
+  .modal:not(:has(> .modal-body)) { @apply overflow-y-auto p-6; }
+  .modal:not(:has(> .modal-body)) > * + * { @apply mt-4; }
+  .modal:not(:has(> .modal-body)) > .modal-title { @apply mb-1 text-lg font-semibold; }
+  .modal-head { @apply flex items-start gap-3 border-b border-border px-6 py-5; border-bottom-width: var(--border-w, 1px); }
+  .modal-title { @apply text-lg font-semibold; }
+  .modal-head .btn-icon { @apply -mr-2 -mt-1 ml-auto; }
+  .modal-body { @apply max-h-[60vh] overflow-y-auto overflow-x-hidden p-6; }
+  .modal-foot { @apply flex items-center justify-end gap-3 border-t border-border bg-surface-2 px-6 py-4; border-top-width: var(--border-w, 1px); }
+
+  /* A side sheet is a modal pinned to an edge. */
+  .sheet {
+    @apply fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-[min(28.75rem,92vw)] rounded-none
+      border-0 border-l border-border bg-surface p-0;
+    border-left-width: var(--border-w, 1px);
+    box-shadow: var(--shadow-raised);
+  }
+  .sheet::backdrop { background: color-mix(in srgb, var(--ink) 42%, transparent); }
+  .sheet[open] { animation: slide-in-right 320ms var(--ease-out) both; }
+  .sheet .modal-body { @apply max-h-none; }
+
+  /* ---- Dropdown --------------------------------------------------------------------------
+     <details class="dropdown"><summary class="btn btn-outline">…</summary>
+       <div class="dropdown-menu"><a class="dropdown-item">…</a></div></details> */
+  .dropdown { @apply relative inline-block; }
+  .dropdown > summary { list-style: none; }
+  .dropdown-menu, .menu {
+    @apply absolute right-0 top-[calc(100%+0.5rem)] min-w-48 rounded-lg border border-border bg-surface p-1;
+    z-index: var(--z-menu);
+    border-width: var(--border-w, 1px);
+    box-shadow: var(--shadow-raised);
+    animation: pop-in 120ms var(--ease-out) both;
+  }
+  .dropdown-menu-left, .menu-left { @apply left-0 right-auto; }
+  .dropdown-item, .menu-item {
+    @apply flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-ink
+      transition-colors duration-150;
+  }
+  .dropdown-item:hover, .menu-item:hover { @apply bg-surface-2 no-underline; }
+  .dropdown-item .icon, .menu-item .icon { @apply shrink-0 text-muted; }
+  .dropdown-item-destructive, .menu-item-danger { @apply text-danger-strong; }
+  .dropdown-item-destructive:hover, .menu-item-danger:hover { @apply bg-danger-soft; }
+  .dropdown-sep, .menu-sep { @apply my-1 h-px bg-border; }
+  .dropdown-label, .menu-label { @apply px-3 pb-1 pt-2 text-xs font-semibold text-muted; }
+
+  /* ---- Tabs ------------------------------------------------------------------------------- */
+  .tabs { @apply flex gap-5 overflow-x-auto border-b border-border; border-bottom-width: var(--border-w, 1px); scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { @apply relative cursor-pointer whitespace-nowrap py-3 text-sm font-medium text-muted transition-colors duration-150; }
+  .tab:hover { @apply text-ink no-underline; }
+  .tab::after {
+    content: "";
+    @apply absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-200;
+    transition-timing-function: var(--ease-out);
+  }
+  .tab[aria-selected="true"], .tab.is-active { @apply font-semibold text-ink; }
+  .tab[aria-selected="true"]::after, .tab.is-active::after { @apply scale-x-100; }
+  .tabpanel { @apply pt-5; }
+
+  /* ---- Accordion ----------------------------------------------------------------------------
+     <div class="acc"><details class="acc-item"><summary class="acc-head">…</summary>
+       <div class="acc-body">…</div></details></div> */
+  .acc { @apply overflow-hidden border border-border bg-surface; border-radius: var(--radius-card, var(--radius-lg)); border-width: var(--border-w, 1px); }
+  .acc-item + .acc-item { @apply border-t border-border; border-top-width: var(--border-w, 1px); }
+  .acc-head { @apply flex cursor-pointer items-center gap-3 px-5 py-4 font-medium transition-colors duration-150; list-style: none; }
+  .acc-head::-webkit-details-marker { display: none; }
+  .acc-head:hover { @apply bg-surface-2; }
+  .acc-head::after {
+    content: "";
+    @apply ml-auto size-2.5 shrink-0 bg-muted transition-transform duration-200;
+    clip-path: polygon(50% 78%, 4% 22%, 16% 12%, 50% 55%, 84% 12%, 96% 22%);
+  }
+  .acc-item[open] > .acc-head::after { transform: rotate(180deg); }
+  .acc-body { @apply px-5 pb-5 text-muted; }
+
+  /* ---- Progress ------------------------------------------------------------------------------ */
+  .progress { @apply h-2 overflow-hidden rounded-full bg-surface-2; }
+  .progress-bar { @apply h-full rounded-[inherit] bg-accent transition-[width] duration-300; }
+  .progress-success .progress-bar { @apply bg-success; }
+  .progress-warning .progress-bar { @apply bg-warning; }
+  .progress-destructive .progress-bar { @apply bg-danger; }
+
+  /* ---- Small things --------------------------------------------------------------------------- */
+  .avatar {
+    @apply inline-grid size-9 shrink-0 select-none place-items-center overflow-hidden rounded-full
+      bg-accent-soft text-sm font-semibold text-accent-strong;
+  }
+  .avatar img { @apply size-full object-cover; }
+  .avatar-sm { @apply size-6.5 text-xs; }
+  .avatar-lg { @apply size-12 text-lg; }
+
+  .chip {
+    @apply inline-flex h-8 cursor-pointer items-center gap-2 border border-border-strong bg-surface
+      px-3 text-sm font-medium text-muted transition-colors duration-150;
+    border-radius: var(--radius-btn, 9999px);
+    border-width: max(1px, var(--border-w, 1px));
+  }
+  .chip:hover { @apply border-ink text-ink; }
+  .chip[aria-pressed="true"], .chip.is-active { @apply border-accent-border bg-accent-soft text-accent-strong; }
+
+  .divider { @apply my-6 border-0 bg-border; height: var(--border-w, 1px); }
+
+  .spinner {
+    @apply inline-block size-4 rounded-full border-2;
+    border-color: color-mix(in srgb, currentColor 25%, transparent);
+    border-top-color: currentColor;
+    animation: spin 620ms linear infinite;
+  }
+
+  /* A PHOTOGRAPH IN A BOX: a shape, a crop, a clip. */
+  .media { @apply relative block aspect-video overflow-hidden bg-surface-2; border-radius: var(--radius-card, var(--radius-lg)); }
+  .media > img, .media > video { @apply block size-full object-cover; }
+
+  /* Long-form reading — an article, a policy, help. */
+  .prose { @apply text-base leading-relaxed text-ink; max-width: var(--measure, 68ch); }
+  .prose > * + * { @apply mt-4; }
+  .prose h2, .prose h3 { @apply mt-8; }
+  .prose ul, .prose ol { @apply pl-5; }
+  .prose ul { list-style: disc; }
+  .prose ol { list-style: decimal; }
+  .prose li + li { @apply mt-2; }
+  .prose blockquote { @apply border-l-2 border-accent pl-4 text-muted italic; }
+  .prose img { @apply rounded-lg; }
+
+  [data-tip] { @apply relative; }
+  [data-tip]::after {
+    content: attr(data-tip);
+    @apply pointer-events-none absolute bottom-[calc(100%+0.5rem)] left-1/2 whitespace-nowrap rounded-md
+      bg-ink px-2 py-1 text-xs font-medium text-canvas opacity-0 transition-[opacity,transform] duration-150;
+    transform: translateX(-50%) translateY(4px);
+    z-index: var(--z-tooltip);
+  }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Anything the visitor should not read while it reloads. */
+  .htmx-request .htmx-fade, .htmx-request.htmx-fade { @apply opacity-55 transition-opacity duration-200; }
+
+  /* A thin bar across the top for slow htmx navigations; behavior.js drives its width. */
+  .route-progress { @apply fixed left-0 top-0 h-0.5 w-0 bg-accent transition-[width,opacity] duration-300; z-index: var(--z-toast); }
+
+  /* Content arriving through htmx announces itself the way a fresh page does. */
+  .fade-in { animation: fade-up 320ms var(--ease-out) both; }
+}
+
+/* AN INPUT'S FLEX BASIS IS NEVER ZERO. `input.flex-1` in a flex COLUMN puts a
+   0% basis on the HEIGHT and the field collapses to a sliver; the declared
+   height wins back here. Unlayered on purpose — `.flex-1` is a utility, and
+   nothing inside a layer can outrank it. */
+input.input, select.input, textarea.input, .input { flex-basis: auto; }

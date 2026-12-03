@@ -1,0 +1,94 @@
+/* Direction: PocketLedger Pop — a vibrant money dashboard. Cool blue-white
+   paper, deep indigo ink, an electric blue-violet accent, with orange and red
+   carrying warnings and debt. One four-stop gradient (blue → purple → orange
+   → red) marks anything intelligent: the coach, the brand mark, the meters.
+   Mono numerals keep the ledger legible under all that colour. */
+/* Completed by the platform from the short form: both modes, every
+   palette token, each text-on-ground pair at its floor. To restyle, write the
+   short form again (the decisions in one :root) and it is completed again. */
+
+:root {
+  --canvas: #f6f7ff;
+  --surface: #ffffff;
+  --surface-2: #ebe9fe;
+  --border: #dcd9f8;
+  --border-strong: #b0aebc;
+  --ink: #140a2e;
+  --muted: #565083;
+  --accent: #5b21e6;
+  --accent-hover: #4d1cc4;
+  --accent-ink: #ffffff;
+  --accent-text: #5318d6;
+  --accent-strong: #3d12a4;
+  --accent-soft: #eae4ff;
+  --accent-border: #b097f4;
+  --success: #0e8f52;
+  --success-ink: #140a2e;
+  --success-soft: #daebea;
+  --success-strong: #0b6f3f;
+  --warning: #d2600c;
+  --warning-ink: #140a2e;
+  --warning-soft: #f2e5e2;
+  --warning-strong: #a44b09;
+  --danger: #dc1f3c;
+  --danger-ink: #ffffff;
+  --danger-soft: #f3dde8;
+  --danger-strong: #ba1b33;
+  --chart-1: #5b21e6;
+  --chart-2: #ce0c99;
+  --chart-3: #813000;
+  --chart-4: #7d740c;
+  --chart-5: #035c40;
+  --chart-6: #0881a2;
+
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --display-weight: 600;
+  --display-tracking: -0.02em;
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --radius-input: 10px;
+  --card-pad: 1.25rem;
+  --gradient-pop: linear-gradient(135deg, #1d6cf5 0%, #7a2bea 38%, #f4720c 74%, #e01736 100%);
+  --gradient-spark: linear-gradient(135deg, #7a2bea 0%, #1d6cf5 100%);
+  --x-rule: rgba(20, 10, 46, 0.07);
+  --x-on-accent: #ffffff;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --eyebrow-tracking: 0.08em;
+}
+
+html[data-theme="dark"] {
+  --canvas: #070311;
+  --surface: #201c29;
+  --surface-2: #13101d;
+  --border: #2a2632;
+  --border-strong: #514f58;
+  --ink: #f6f7ff;
+  --muted: #9695a0;
+  --accent: #5b21e6;
+  --accent-hover: #7442ea;
+  --accent-ink: #ffffff;
+  --accent-text: #9b79f0;
+  --accent-strong: #926def;
+  --accent-soft: #190a40;
+  --accent-border: #2d1171;
+  --success: #0e8f52;
+  --success-ink: #ffffff;
+  --success-soft: #09221f;
+  --success-strong: #219860;
+  --warning: #d2600c;
+  --warning-ink: #ffffff;
+  --warning-soft: #341710;
+  --warning-strong: #d66d1f;
+  --danger: #dc1f3c;
+  --danger-ink: #ffffff;
+  --danger-soft: #36091a;
+  --danger-strong: #e45067;
+  --chart-1: #6e4df8;
+  --chart-2: #eb38b1;
+  --chart-3: #d05504;
+  --chart-4: #968c20;
+  --chart-5: #13976d;
+  --chart-6: #209abf;
+}
